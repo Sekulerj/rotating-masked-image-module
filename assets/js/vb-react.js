@@ -5,9 +5,36 @@
     var React = window.React;
     var ReactDOM = window.ReactDOM;
 
-    if (!React || !ReactDOM) {
-        console.warn('React or ReactDOM not found for vb-react.js');
-        return;
+    function loadScript(src) {
+        return new Promise(function(resolve, reject) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.onload = function() { resolve(); };
+            s.onerror = function(e) { reject(e); };
+            document.head.appendChild(s);
+        });
+    }
+
+    function ensureReact() {
+        if (window.React && window.ReactDOM) {
+            React = window.React;
+            ReactDOM = window.ReactDOM;
+            return Promise.resolve();
+        }
+
+        // Load UMD production builds from unpkg as a fallback. These are only loaded in VB preview.
+        var reactUrl = 'https://unpkg.com/react@18/umd/react.production.min.js';
+        var reactDomUrl = 'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js';
+
+        return loadScript(reactUrl).then(function() {
+            return loadScript(reactDomUrl);
+        }).then(function() {
+            React = window.React;
+            ReactDOM = window.ReactDOM;
+        }).catch(function(err) {
+            console.error('Failed to load React for vb-react.js', err);
+        });
     }
 
     function VbApp(props) {
@@ -40,33 +67,36 @@
     }
 
     function mountAll() {
-        try {
-            $('.jbbi-rotating-masked-image.jbbi-vb-helper').each(function(){
-                var container = this;
-                var $container = $(container);
+        ensureReact().then(function(){
+            try {
+                $('.jbbi-rotating-masked-image.jbbi-vb-helper').each(function(){
+                    var container = this;
+                    var $container = $(container);
 
-                // Avoid double mounting
-                if ($container.data('vb-react-mounted')) return;
+                    // Avoid double mounting
+                    if ($container.data('vb-react-mounted')) return;
 
-                var images = [];
-                $container.find('.jbbi-rotating-image').each(function(){
-                    images.push(this.src || $(this).attr('src'));
+                    var images = [];
+                    $container.find('.jbbi-rotating-image').each(function(){
+                        images.push(this.src || $(this).attr('src'));
+                    });
+
+                    var delay = $container.data('delay') || 2500;
+                    var duration = $container.data('duration') || 500;
+
+                    var mountPoint = document.createElement('div');
+                    mountPoint.className = 'jbbi-vb-react-mount';
+                    $container.find('.jbbi-images-preview').first().replaceWith(mountPoint);
+
+                    if (window.React && window.ReactDOM) {
+                        ReactDOM.render(React.createElement(VbApp, {images: images, delay: delay, duration: duration}), mountPoint);
+                        $container.data('vb-react-mounted', true);
+                    }
                 });
-
-                var delay = $container.data('delay') || 2500;
-                var duration = $container.data('duration') || 500;
-
-                var mountPoint = document.createElement('div');
-                mountPoint.className = 'jbbi-vb-react-mount';
-                $container.find('.jbbi-images-preview').first().replaceWith(mountPoint);
-
-                ReactDOM.render(React.createElement(VbApp, {images: images, delay: delay, duration: duration}), mountPoint);
-
-                $container.data('vb-react-mounted', true);
-            });
-        } catch (e) {
-            console.error('vb-react mount error', e);
-        }
+            } catch (e) {
+                console.error('vb-react mount error', e);
+            }
+        });
     }
 
     // Wait for builder events similar to the old script
