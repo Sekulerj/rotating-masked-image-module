@@ -1,0 +1,82 @@
+/* Rotating Masked Image Module Styles */
+.jbbi-rotating-masked-image {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+.jbbi-mask-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+}
+
+.jbbi-mask-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.jbbi-images-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.jbbi-rotating-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition-property: opacity;
+    /* Duration set via inline style for customization */
+}
+
+.jbbi-rotating-image.active {
+    opacity: 1;
+}
+/* Visual Builder specific styles */
+.et-fb .jbbi-rotating-masked-image {
+    min-height: 250px;
+    background-color: rgba(255, 165, 0, 0.1);
+    border: 1px dashed #ccc;
+    display: block !important;
+}
+
+.et-fb .jbbi-mask-container {
+    min-height: 200px;
+    display: block !important;
+}
+
+/* Hide SVG in Visual Builder to prevent errors */
+.et-fb .jbbi-mask-svg {
+    display: none !important;
+}
+
+/* Make the actual images visible in a gallery style */
+.et-fb .jbbi-images-container {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    position: static !important;
+    transform: none !important;
+}
+
+.et-fb .jbbi-rotating-image {
+    position: relative !important;
+    width: 100px !important;
+    height: 100px !important;
+    margin: 5px !important;
+    opacity: 0.5 !important;
+    object-fit: cover !important;
+}
+
+.et-fb .jbbi-rotating-image:first-child {
+    opacity: 1 !important;
+    width: 200px !important;
+    height: 200px !important;
+}
